@@ -22,6 +22,10 @@ public class User {
     @Column(nullable = false, unique = true)
     private String email;
 
+    //@NotBlank(message = "Password is required")
+    @Column(nullable = true)
+    private String password;
+
     @Pattern(regexp = "^[0-9]{10}$", message = "Phone must contain exactly 10 digits")
     private String phone;
 
@@ -39,4 +43,12 @@ public class User {
 
     public String getPhone() { return phone; }
     public void setPhone(String phone) { this.phone = phone; }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
 }
