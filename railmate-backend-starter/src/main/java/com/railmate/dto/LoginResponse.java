@@ -7,17 +7,20 @@ public class LoginResponse {
     private String name;
     private String email;
     private String message;
+    private String token;
 
     public LoginResponse(
             Long userId,
             String name,
             String email,
-            String message
+            String message,
+            String token
     ) {
         this.userId = userId;
         this.name = name;
         this.email = email;
         this.message = message;
+        this.token = token;
     }
 
     public Long getUserId() {
@@ -34,5 +37,9 @@ public class LoginResponse {
 
     public String getMessage() {
         return message;
+    }
+
+    public String getToken() {
+        return token;
     }
 }

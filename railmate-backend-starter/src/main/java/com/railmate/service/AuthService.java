@@ -2,25 +2,30 @@
 package com.railmate.service;
 
 import com.railmate.dto.LoginRequest;
+import com.railmate.dto.LoginResponse;
 import com.railmate.dto.RegisterRequest;
 import com.railmate.entity.User;
 import com.railmate.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.railmate.security.JwtService;
 
 @Service
 public class AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
 
     public AuthService(
             UserRepository userRepository,
-            PasswordEncoder passwordEncoder
+            PasswordEncoder passwordEncoder,
+            JwtService jwtService
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
     }
 
     @Transactional
@@ -48,7 +53,7 @@ public class AuthService {
 
 
     @Transactional(readOnly = true)
-    public User login(LoginRequest request) {
+    public LoginResponse login(LoginRequest request) {
 
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new IllegalArgumentException(
@@ -64,7 +69,15 @@ public class AuthService {
             );
         }
 
-        return user;
+        String token = jwtService.generateToken(user);
+
+        return new LoginResponse(
+                user.getId(),
+                user.getName(),
+                user.getEmail(),
+                "Login successful",
+                token
+        );
     }
 
 }

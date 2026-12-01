@@ -42,21 +42,15 @@ public class AuthController {
     }
 
 
+
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(
             @Valid @RequestBody LoginRequest request
     ) {
-
-        User user = authService.login(request);
-
-        LoginResponse response = new LoginResponse(
-                user.getId(),
-                user.getName(),
-                user.getEmail(),
-                "Login successful"
-        );
+        LoginResponse response = authService.login(request);
 
         return ResponseEntity.ok(response);
     }
+
 
 }
