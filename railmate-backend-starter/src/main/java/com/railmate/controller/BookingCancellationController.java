@@ -3,9 +3,11 @@ package com.railmate.controller;
 import com.railmate.dto.BookingCancellationPreparationResponse;
 import com.railmate.dto.BookingCancellationResponse;
 import com.railmate.dto.BookingCancellationConfirmationRequest;
+import com.railmate.entity.User;
 import com.railmate.service.BookingCancellationConfirmationService;
 import com.railmate.service.BookingCancellationService;
 import jakarta.validation.Valid;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -25,17 +27,22 @@ public class BookingCancellationController {
     @PostMapping("/{bookingId}/cancellation-request")
     public BookingCancellationPreparationResponse requestCancellation(
             @PathVariable Long bookingId,
-            @RequestParam Long userId
+            @AuthenticationPrincipal User user
     ) {
-        return cancellationService.requestCancellation(bookingId, userId);
+        return cancellationService.requestCancellation(
+                bookingId,
+                user.getId()
+        );
     }
 
     @PostMapping("/cancel")
     public BookingCancellationResponse confirmCancellation(
-            @Valid @RequestBody BookingCancellationConfirmationRequest request) {
-
+            @Valid @RequestBody BookingCancellationConfirmationRequest request,
+            @AuthenticationPrincipal User user
+    ) {
         return confirmationService.confirmCancellation(
-                request.confirmationToken()
+                request.confirmationToken(),
+                user.getId()
         );
     }
 }

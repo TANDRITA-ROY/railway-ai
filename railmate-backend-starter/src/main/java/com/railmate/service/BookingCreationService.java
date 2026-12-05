@@ -47,7 +47,7 @@ public class BookingCreationService {
     }
 
     @Transactional
-    public BookingCreationResponse createBooking(BookingCreationRequest request) {
+    public BookingCreationResponse createBooking(BookingCreationRequest request,  Long authenticatedUserId) {
 
         // 1. Validate journey date
         if (request.journeyDate().isBefore(LocalDate.now())) {
@@ -55,7 +55,16 @@ public class BookingCreationService {
         }
 
         // 2. Find user
-        User user = userRepository.findById(request.userId())
+        // 2. Verify the booking request belongs to the authenticated user
+        if (authenticatedUserId == null ||
+                !authenticatedUserId.equals(request.userId())) {
+            throw new RuntimeException(
+                    "Booking request does not belong to the authenticated user."
+            );
+        }
+
+        // 3. Find the authenticated user
+        User user = userRepository.findById(authenticatedUserId)
                 .orElseThrow(() ->
                         new RuntimeException("User not found."));
 

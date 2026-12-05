@@ -30,19 +30,33 @@ public class CancellationConfirmationStore {
         return token;
     }
 
-    public Optional<PendingCancellation> consume(String token) {
-
-        if (token == null || token.isBlank()) {
+    public Optional<PendingCancellation> consume(
+            String token,
+            Long authenticatedUserId
+    ) {
+        if (token == null || token.isBlank() || authenticatedUserId == null) {
             return Optional.empty();
         }
 
-        PendingCancellation request = pending.remove(token);
+        PendingCancellation request = pending.get(token);
 
         if (request == null) {
             return Optional.empty();
         }
 
-        if (Instant.now().isAfter(request.expiresAt())) {
+        // Verify that the authenticated user owns this cancellation token.
+        if (!authenticatedUserId.equals(request.userId())) {
+            return Optional.empty();
+        }
+
+        // Check token expiration.
+        if (!Instant.now().isBefore(request.expiresAt())) {
+            pending.remove(token, request);
+            return Optional.empty();
+        }
+
+        // Consume the token only once.
+        if (!pending.remove(token, request)) {
             return Optional.empty();
         }
 

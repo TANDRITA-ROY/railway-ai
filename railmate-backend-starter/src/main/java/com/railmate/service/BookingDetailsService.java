@@ -31,12 +31,13 @@ public class BookingDetailsService {
     }
 
     @Transactional(readOnly = true)
-    public BookingDetailsResponse getBookingDetails(Long bookingId) {
+    public BookingDetailsResponse getBookingDetails(Long bookingId, Long userId) {
 
         // 1. Find the booking
-        Booking booking = bookingRepository.findById(bookingId)
+        Booking booking = bookingRepository
+                .findByIdAndUser_Id(bookingId, userId)
                 .orElseThrow(() ->
-                        new RuntimeException("Booking not found with ID: " + bookingId)
+                        new RuntimeException("Booking not found")
                 );
 
         // 2. Find the ticket associated with this booking
@@ -82,10 +83,10 @@ public class BookingDetailsService {
     }
 
     @Transactional(readOnly = true)
-    public List<BookingDetailsResponse> getAllBookingDetails() {
-        return bookingRepository.findAll()
+    public List<BookingDetailsResponse> getAllBookingDetails(Long userId) {
+        return bookingRepository.findByUser_Id(userId)
                 .stream()
-                .map(booking -> getBookingDetails(booking.getId()))
+                .map(booking -> getBookingDetails(booking.getId(), userId))
                 .toList();
     }
 

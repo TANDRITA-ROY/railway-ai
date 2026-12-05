@@ -18,20 +18,23 @@ public class BookingCancellationConfirmationService {
     }
 
     public BookingCancellationResponse confirmCancellation(
-            String confirmationToken
+            String confirmationToken,
+            Long authenticatedUserId
     ) {
 
         CancellationConfirmationStore.PendingCancellation pending =
-                confirmationStore.consume(confirmationToken)
-                        .orElseThrow(() ->
-                                new RuntimeException(
-                                        "Invalid, expired, or already-used cancellation token."
-                                )
-                        );
+                confirmationStore.consume(
+                        confirmationToken,
+                        authenticatedUserId
+                ).orElseThrow(() ->
+                        new RuntimeException(
+                                "Invalid, expired, already-used, or unauthorized cancellation token."
+                        )
+                );
 
         return cancellationService.executeCancellation(
                 pending.bookingId(),
-                pending.userId()
+                authenticatedUserId
         );
     }
 }

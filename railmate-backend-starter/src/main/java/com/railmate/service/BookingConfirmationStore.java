@@ -44,18 +44,34 @@ public class BookingConfirmationStore {
         return token;
     }
 
-    public Optional<BookingCreationRequest> consume(String token) {
-        if (token == null || token.isBlank()) {
+    public Optional<BookingCreationRequest> consume(
+            String token,
+            Long authenticatedUserId
+    ) {
+        if (token == null || token.isBlank() || authenticatedUserId == null) {
             return Optional.empty();
         }
 
-        PendingBooking pendingBooking = pendingBookings.remove(token);
+        PendingBooking pendingBooking = pendingBookings.get(token);
 
         if (pendingBooking == null) {
             return Optional.empty();
         }
 
-        if (Instant.now().isAfter(pendingBooking.expiresAt())) {
+        // Verify that the authenticated user owns this token.
+        if (!authenticatedUserId.equals(pendingBooking.request().userId())) {
+            return Optional.empty();
+        }
+
+        // Check whether the token has expired.
+        if (!Instant.now().isBefore(pendingBooking.expiresAt())) {
+            pendingBookings.remove(token, pendingBooking);
+            return Optional.empty();
+        }
+
+        // Consume the token only once.
+        // The conditional remove also protects against concurrent requests.
+        if (!pendingBookings.remove(token, pendingBooking)) {
             return Optional.empty();
         }
 

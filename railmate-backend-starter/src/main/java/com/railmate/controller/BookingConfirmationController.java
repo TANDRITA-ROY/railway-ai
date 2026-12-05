@@ -2,8 +2,10 @@ package com.railmate.controller;
 
 import com.railmate.dto.BookingConfirmationRequest;
 import com.railmate.dto.BookingCreationResponse;
+import com.railmate.entity.User;
 import com.railmate.service.BookingConfirmationService;
 import jakarta.validation.Valid;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -20,10 +22,12 @@ public class BookingConfirmationController {
 
     @PostMapping("/confirm")
     public BookingCreationResponse confirmBooking(
-            @Valid @RequestBody BookingConfirmationRequest request
+            @Valid @RequestBody BookingConfirmationRequest request,
+            @AuthenticationPrincipal User user
     ) {
         return confirmationService.confirmBooking(
-                request.confirmationToken()
+                request.confirmationToken(),
+                user.getId()
         );
     }
 }

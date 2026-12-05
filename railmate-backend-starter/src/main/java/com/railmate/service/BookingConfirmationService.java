@@ -20,15 +20,18 @@ public class BookingConfirmationService {
         this.bookingCreationService = bookingCreationService;
     }
 
-    public BookingCreationResponse confirmBooking(String confirmationToken) {
+    public BookingCreationResponse confirmBooking(
+            String confirmationToken,
+            Long authenticatedUserId
+    ) {
 
         BookingCreationRequest request = confirmationStore
-                .consume(confirmationToken)
+                .consume(confirmationToken, authenticatedUserId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.BAD_REQUEST,
-                        "Invalid, expired, or already-used confirmation token."
+                        "Invalid, expired, already-used, or unauthorized confirmation token."
                 ));
 
-        return bookingCreationService.createBooking(request);
+        return bookingCreationService.createBooking(request,authenticatedUserId);
     }
 }
