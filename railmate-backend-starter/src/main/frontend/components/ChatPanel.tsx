@@ -1,6 +1,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import ReactMarkdown from "react-markdown";
+import { apiFetch } from "../services/apiService";
 
 interface TrainSearchResult {
     trainId: number;
@@ -147,11 +148,8 @@ export default function ChatPanel() {
         );
 
         try {
-            const response = await fetch("/api/bookings/cancel", {
+            const response = await apiFetch("/api/bookings/cancel", {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
                 body: JSON.stringify({
                     confirmationToken
                 })
@@ -221,11 +219,9 @@ export default function ChatPanel() {
         setLoading(true);
 
         try {
-            const response = await fetch("/api/assistant/chat", {
+            const response = await apiFetch("/api/assistant/chat", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ message: userMessage,
-                    conversationId })
+                body: JSON.stringify({ message: userMessage })
             });
 
             if (!response.ok) {
@@ -279,9 +275,8 @@ export default function ChatPanel() {
         );
 
         try {
-            const response = await fetch("/api/bookings/confirm", {
+            const response = await apiFetch("/api/bookings/confirm", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     confirmationToken: confirmationToken
                 })

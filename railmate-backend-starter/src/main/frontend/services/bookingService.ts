@@ -1,4 +1,4 @@
-import { CURRENT_USER_ID } from "../config";
+import { apiFetch } from "./apiService";
 import type { BookingDetails } from "../types/BookingDetails";
 import type {
     BookingCreationResult,
@@ -24,10 +24,9 @@ async function readError(response: Response): Promise<string> {
 export async function prepareBooking(
     request: Omit<BookingRequest, "userId">
 ): Promise<BookingPreparation> {
-    const response = await fetch("/api/bookings/prepare", {
+    const response = await apiFetch("/api/bookings/prepare", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...request, userId: CURRENT_USER_ID }),
+        body: JSON.stringify(request),
     });
     if (!response.ok) throw new Error(await readError(response));
     return response.json();
@@ -36,9 +35,8 @@ export async function prepareBooking(
 export async function confirmBooking(
     confirmationToken: string
 ): Promise<BookingCreationResult> {
-    const response = await fetch("/api/bookings/confirm", {
+    const response = await apiFetch("/api/bookings/confirm", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ confirmationToken }),
     });
     if (!response.ok) throw new Error(await readError(response));
@@ -46,7 +44,7 @@ export async function confirmBooking(
 }
 
 export async function getBookingDetails(bookingId: number): Promise<BookingDetails> {
-    const response = await fetch(`/api/bookings/${bookingId}`);
+    const response = await apiFetch(`/api/bookings/${bookingId}`);
     if (!response.ok) throw new Error(await readError(response));
     return response.json();
 }
@@ -56,19 +54,21 @@ interface UserBookingSummary {
 }
 
 export async function getMyBookings(): Promise<BookingDetails[]> {
-    const response = await fetch(`/api/users/${CURRENT_USER_ID}/bookings`);
-    if (!response.ok) throw new Error(await readError(response));
+    const response = await apiFetch("/api/bookings");
 
-    const summaries: UserBookingSummary[] = await response.json();
-    return Promise.all(summaries.map((item) => getBookingDetails(item.bookingId)));
+    if (!response.ok) {
+        throw new Error(await readError(response));
+    }
+
+    return response.json();
 }
 
 export async function requestCancellation(
     bookingId: number
 ): Promise<CancellationPreparation> {
 
-    const response = await fetch(
-        `/api/bookings/${bookingId}/cancellation-request?userId=${CURRENT_USER_ID}`,
+    const response = await apiFetch(
+        `/api/bookings/${bookingId}/cancellation-request`,
         { method: "POST" }
     );
 
@@ -83,12 +83,9 @@ export async function confirmCancellation(
     confirmationToken: string
 ): Promise<CancellationResult> {
 
-    const response = await fetch("/api/bookings/cancel", {
+    const response = await apiFetch("/api/bookings/cancel", {
         method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ confirmationToken })
+        body: JSON.stringify({ confirmationToken }),
     });
 
     if (!response.ok) {

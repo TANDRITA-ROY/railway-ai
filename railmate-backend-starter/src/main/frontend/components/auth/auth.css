@@ -1,0 +1,116 @@
+
+.auth-container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+    background: linear-gradient(135deg, #101827, #1e3a5f);
+    box-sizing: border-box;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 36px;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.25);
+    box-sizing: border-box;
+}
+
+.auth-card h1 {
+    text-align: center;
+    color: #1769aa;
+    font-size: 32px;
+    margin: 0 0 8px;
+}
+
+.auth-card h2 {
+    text-align: center;
+    color: #1f2937;
+    margin: 12px 0 8px;
+}
+
+.auth-card > p {
+    text-align: center;
+    color: #6b7280;
+    margin-bottom: 28px;
+}
+
+.auth-card form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.auth-card form div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.auth-card label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+}
+
+.auth-card input {
+    padding: 12px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.auth-card input:focus {
+    border-color: #1769aa;
+}
+
+.auth-card form > button {
+    padding: 13px;
+    border: none;
+    border-radius: 8px;
+    background: #1769aa;
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.auth-card form > button:hover {
+    background: #12558b;
+}
+
+.auth-card form > button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.auth-card .auth-error {
+    color: #dc2626;
+    font-size: 13px;
+    margin: 0;
+}
+
+.auth-card p button {
+    border: none;
+    background: none;
+    color: #1769aa;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: inherit;
+}
+
+.auth-card p button:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+    .auth-card {
+        padding: 26px 20px;
+    }
+}

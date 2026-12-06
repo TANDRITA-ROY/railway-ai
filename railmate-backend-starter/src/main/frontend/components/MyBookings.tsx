@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import CancellationDialog from "./CancellationDialog";
 import TicketCard from "./TicketCard";
-import { getMyBookings } from "../services/bookingService";
 import type { BookingDetails } from "../types/BookingDetails";
+import { getMyBookings } from "../services/bookingService";
 
 export default function MyBookings() {
     const [bookings, setBookings] = useState<BookingDetails[]>([]);

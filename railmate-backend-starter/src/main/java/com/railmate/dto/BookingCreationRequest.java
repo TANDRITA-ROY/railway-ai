@@ -10,7 +10,6 @@ import java.util.List;
 
 public record BookingCreationRequest(
 
-        @NotNull
         Long userId,
 
         @NotBlank

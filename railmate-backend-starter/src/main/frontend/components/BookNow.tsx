@@ -6,6 +6,7 @@ import type { Train } from "../types/Train";
 import type { PassengerRequest } from "../types/BookingRequest";
 import type { BookingDetails } from "../types/BookingDetails";
 import { confirmBooking, getBookingDetails, prepareBooking } from "../services/bookingService";
+import { apiFetch } from "../services/apiService";
 
 const now = new Date();
 const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
@@ -26,7 +27,7 @@ export default function BookNow() {
     const [error, setError] = useState("");
 
     useEffect(() => {
-        fetch("/api/trains")
+        apiFetch("/api/trains")
             .then(async (response) => {
                 if (!response.ok) throw new Error("Unable to load trains.");
                 return response.json() as Promise<Train[]>;

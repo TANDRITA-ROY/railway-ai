@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import type { Train } from "../types/Train";
 import type { BookingDetails } from "../types/BookingDetails";
 import type { SeatInventoryDetails } from "../types/SeatInventoryDetails";
+import { apiFetch } from "../services/apiService";
 
 export default function RailwayDataPanel() {
     const [trains, setTrains] = useState<Train[]>([]);
@@ -21,7 +22,7 @@ export default function RailwayDataPanel() {
     useEffect(() => {
         const fetchTrains = async () => {
             try {
-                const response = await fetch("/api/trains");
+                const response = await apiFetch("/api/trains");
 
                 if (!response.ok) {
                     throw new Error(`Failed to fetch trains. Status: ${response.status}`);
@@ -43,7 +44,7 @@ export default function RailwayDataPanel() {
     useEffect(() => {
         const fetchBookings = async () => {
             try {
-                const response = await fetch("/api/bookings");
+                const response = await apiFetch("/api/bookings");
 
                 if (!response.ok) {
                     throw new Error(
@@ -69,7 +70,7 @@ export default function RailwayDataPanel() {
     useEffect(() => {
         const fetchInventory = async () => {
             try {
-                const response = await fetch("/api/seat-inventory");
+                const response = await apiFetch("/api/seat-inventory");
 
                 if (!response.ok) {
                     throw new Error(
