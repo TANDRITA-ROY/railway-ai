@@ -8,6 +8,7 @@ import com.railmate.dto.TrainSearchResponse;
 import dev.langchain4j.model.ollama.OllamaChatModel;
 import dev.langchain4j.service.Result;
 import dev.langchain4j.service.tool.ToolExecution;
+import dev.langchain4j.invocation.InvocationParameters;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -57,12 +58,19 @@ public class AiChatService {
     // Chat with LangChain4j tool calling
     public AssistantChatResult chatWithTools(
             String message,
-            String conversationId
+            String conversationId,
+            String authorizationHeader
     ) {
         try {
             // Get the assistant response and executed tool details
-            Result<String> result =
-                    railwayAssistant.chat(conversationId, message);
+            InvocationParameters invocationParameters =
+                    InvocationParameters.from("authorizationHeader", authorizationHeader);
+
+            Result<String> result = railwayAssistant.chat(
+                    conversationId,
+                    message,
+                    invocationParameters
+            );
 
             String answer = result.content();
 

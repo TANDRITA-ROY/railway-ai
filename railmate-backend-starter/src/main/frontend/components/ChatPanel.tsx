@@ -221,7 +221,10 @@ export default function ChatPanel() {
         try {
             const response = await apiFetch("/api/assistant/chat", {
                 method: "POST",
-                body: JSON.stringify({ message: userMessage })
+                body: JSON.stringify({
+                    message: userMessage,
+                    conversationId
+                })
             });
 
             if (!response.ok) {

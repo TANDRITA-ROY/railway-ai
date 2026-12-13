@@ -5,6 +5,7 @@ import dev.langchain4j.service.MemoryId;
 import dev.langchain4j.service.SystemMessage;
 import dev.langchain4j.service.UserMessage;
 import dev.langchain4j.service.Result;
+import dev.langchain4j.invocation.InvocationParameters;
 
 public interface RailwayAssistant {
 
@@ -170,6 +171,7 @@ public interface RailwayAssistant {
             """)
     Result<String> chat(
             @MemoryId String conversationId,
-            @UserMessage String userMessage
+            @UserMessage String userMessage,
+            InvocationParameters invocationParameters
     );
 }

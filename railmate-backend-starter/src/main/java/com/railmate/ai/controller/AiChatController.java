@@ -7,6 +7,8 @@ import com.railmate.dto.BookingCancellationPreparationResponse;
 import com.railmate.dto.BookingPreparationResponse;
 import com.railmate.dto.TrainSearchResponse;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.HttpHeaders;
+import org.springframework.web.bind.annotation.RequestHeader;
 
 import java.util.List;
 
@@ -32,11 +34,16 @@ public class AiChatController {
     }
 
     @PostMapping("/api/assistant/chat")
-    public ChatResponse chatWithTools(@RequestBody ChatRequest request) {
-
+    public ChatResponse chatWithTools(
+            @RequestBody ChatRequest request,
+            @RequestHeader(HttpHeaders.AUTHORIZATION) String authorizationHeader
+    ) {
         AssistantChatResult result =
-                aiChatService.chatWithTools(request.message(),
-                        request.conversationId());
+                aiChatService.chatWithTools(
+                        request.message(),
+                        request.conversationId(),
+                        authorizationHeader
+                );
 
         return new ChatResponse(
                 result.response(),
