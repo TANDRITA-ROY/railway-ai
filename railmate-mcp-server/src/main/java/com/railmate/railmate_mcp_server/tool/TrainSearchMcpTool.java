@@ -7,6 +7,7 @@ import com.railmate.railmate_mcp_server.client.RailmateBackendClient;
 
 import io.modelcontextprotocol.server.McpServerFeatures.SyncToolSpecification;
 import io.modelcontextprotocol.spec.McpSchema;
+import io.modelcontextprotocol.common.McpTransportContext;
 
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClientException;
@@ -62,6 +63,12 @@ public class TrainSearchMcpTool {
                 .tool(tool)
                 .callHandler((exchange, request) -> {
 
+                    McpTransportContext transportContext = exchange.transportContext();
+
+                    String authorizationHeader = transportContext == null
+                            ? null
+                            : (String) transportContext.get("authorizationHeader");
+
                     String source = (String) request.arguments().get("source");
                     String destination =
                             (String) request.arguments().get("destination");
@@ -82,7 +89,7 @@ public class TrainSearchMcpTool {
                     try {
 
                         List<Map<String, Object>> trains =
-                                backendClient.searchTrains(source, destination);
+                                backendClient.searchTrains(source, destination, authorizationHeader);
 
                         String json = trains.isEmpty()
                                 ? "No trains found for the requested stations."

@@ -25,8 +25,13 @@ public class RailmateBackendClient {
 
     public List<Map<String, Object>> searchTrains(
             String source,
-            String destination
+            String destination,
+            String authorizationHeader
     ) {
+
+        if (authorizationHeader == null || authorizationHeader.isBlank()) {
+            throw new IllegalArgumentException("Missing Authorization header");
+        }
 
         List<Map<String, Object>> result = restClient.get()
                 .uri(uriBuilder -> uriBuilder
@@ -34,6 +39,7 @@ public class RailmateBackendClient {
                         .queryParam("source", source)
                         .queryParam("destination", destination)
                         .build())
+                .header("Authorization", authorizationHeader)
                 .retrieve()
                 .body(new ParameterizedTypeReference<List<Map<String, Object>>>() {});
 

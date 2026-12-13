@@ -16,6 +16,8 @@ import com.railmate.railmate_mcp_server.tool.BookingDetailsMcpTool;
 import com.railmate.railmate_mcp_server.tool.UserBookingsMcpTool;
 import com.railmate.railmate_mcp_server.tool.BookingPreparationMcpTool;
 import com.railmate.railmate_mcp_server.tool.BookingCancellationMcpTool;
+import io.modelcontextprotocol.common.McpTransportContext;
+import java.util.Map;
 
 @Configuration
 public class McpServerConfig {
@@ -26,6 +28,18 @@ public class McpServerConfig {
         return HttpServletStreamableServerTransportProvider.builder()
                 .jsonMapper(McpJsonDefaults.getMapper())
                 .mcpEndpoint("/mcp")
+                .contextExtractor(request -> {
+                    String authorizationHeader =
+                            request.getHeader("Authorization");
+
+                    if (authorizationHeader == null || authorizationHeader.isBlank()) {
+                        return McpTransportContext.EMPTY;
+                    }
+
+                    return McpTransportContext.create(
+                            Map.of("authorizationHeader", authorizationHeader)
+                    );
+                })
                 .build();
     }
 
