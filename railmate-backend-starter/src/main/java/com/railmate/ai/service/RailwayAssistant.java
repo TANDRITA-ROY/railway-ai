@@ -101,8 +101,7 @@ public interface RailwayAssistant {
             prepareBooking.
 
             Collect the following information:
-
-            - userId
+            
             - trainNumber
             - source
             - destination
@@ -134,9 +133,8 @@ public interface RailwayAssistant {
             8. Collect passenger names, ages and genders.
                Ask for missing passenger details only.
 
-            9. Obtain userId from trusted application context.
-               Never ask the user to type their user ID when the
-               application already provides it.
+            9. The authenticated backend obtains userId from the JWT.
+                  Do not collect, request or pass userId to prepareBooking.
 
             10. Before preparing the booking, verify that all
                 required details are available.

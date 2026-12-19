@@ -71,6 +71,19 @@ public class AiChatService {
                     message,
                     invocationParameters
             );
+            log.info("========== AI CHAT DEBUG ==========");
+
+            log.info("Assistant response: {}", result.content());
+
+            log.info(
+                    "Executed tool names: {}",
+                    result.toolExecutions()
+                            .stream()
+                            .map(toolExecution -> toolExecution.request().name())
+                            .toList()
+            );
+
+            log.info("===================================");
 
             String answer = result.content();
 
