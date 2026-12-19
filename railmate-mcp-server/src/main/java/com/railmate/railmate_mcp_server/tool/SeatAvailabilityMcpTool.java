@@ -5,6 +5,7 @@ import com.railmate.railmate_mcp_server.client.RailmateBackendClient;
 
 import io.modelcontextprotocol.server.McpServerFeatures.SyncToolSpecification;
 import io.modelcontextprotocol.spec.McpSchema;
+import io.modelcontextprotocol.common.McpTransportContext;
 
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClientException;
@@ -84,6 +85,11 @@ public class SeatAvailabilityMcpTool {
         return SyncToolSpecification.builder()
                 .tool(tool)
                 .callHandler((exchange, request) -> {
+                    McpTransportContext transportContext = exchange.transportContext();
+
+                    String authorizationHeader = transportContext == null
+                            ? null
+                            : (String) transportContext.get("authorizationHeader");
 
                     String trainNumber =
                             (String) request.arguments().get("trainNumber");
@@ -126,7 +132,8 @@ public class SeatAvailabilityMcpTool {
                                         source,
                                         destination,
                                         journeyDate,
-                                        coachType
+                                        coachType,
+                                        authorizationHeader
                                 );
 
                         String json = availability.isEmpty()

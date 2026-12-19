@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 import static io.modelcontextprotocol.spec.McpSchema.*;
+import io.modelcontextprotocol.common.McpTransportContext;
 
 @Component
 public class UserBookingsMcpTool {
@@ -29,17 +30,12 @@ public class UserBookingsMcpTool {
 
     public SyncToolSpecification specification() {
 
-        Map<String, Object> properties = Map.of(
-                "userId", Map.of(
-                        "type", "integer",
-                        "description", "The ID of the user whose bookings should be retrieved"
-                )
-        );
+        Map<String, Object> properties = Map.of();
 
         JsonSchema inputSchema = new JsonSchema(
                 "object",
                 properties,
-                List.of("userId"),
+                List.of(),
                 false,
                 null,
                 null
@@ -47,39 +43,23 @@ public class UserBookingsMcpTool {
 
         Tool tool = Tool.builder()
                 .name("getUserBookings")
-                .description("Get all railway bookings belonging to a user using their user ID, including train details, journey date, booking status and fare.")
+                .description("Get all railway bookings belonging to the currently authenticated user.")
                 .inputSchema(inputSchema)
                 .build();
 
         return SyncToolSpecification.builder()
                 .tool(tool)
                 .callHandler((exchange, request) -> {
+                    McpTransportContext transportContext = exchange.transportContext();
 
-                    Object userIdValue = request.arguments().get("userId");
-
-                    if (userIdValue == null) {
-                        return CallToolResult.builder()
-                                .content(List.of(
-                                        new TextContent("User ID is required.")
-                                ))
-                                .isError(true)
-                                .build();
-                    }
+                    String authorizationHeader = transportContext == null
+                            ? null
+                            : (String) transportContext.get("authorizationHeader");
 
                     try {
-                        Long userId = Long.valueOf(userIdValue.toString());
-
-                        if (userId <= 0) {
-                            return CallToolResult.builder()
-                                    .content(List.of(
-                                            new TextContent("User ID must be a positive number.")
-                                    ))
-                                    .isError(true)
-                                    .build();
-                        }
 
                         List<Map<String, Object>> bookings =
-                                backendClient.getUserBookings(userId);
+                                backendClient.getUserBookings( authorizationHeader);
 
                         String json = bookings.isEmpty()
                                 ? "No bookings found for this user."
@@ -101,15 +81,14 @@ public class UserBookingsMcpTool {
                                 .isError(true)
                                 .build();
 
-                    } catch (NumberFormatException exception) {
+                    } catch (IllegalArgumentException exception) {
                         return CallToolResult.builder()
                                 .content(List.of(
-                                        new TextContent("User ID must be a valid number.")
+                                        new TextContent(exception.getMessage())
                                 ))
                                 .isError(true)
                                 .build();
-
-                    } catch (JacksonException exception) {
+                    }catch (JacksonException exception) {
                         return CallToolResult.builder()
                                 .content(List.of(
                                         new TextContent("Unable to process user bookings.")

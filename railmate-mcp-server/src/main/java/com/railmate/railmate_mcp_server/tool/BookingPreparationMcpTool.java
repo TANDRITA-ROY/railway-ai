@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 import static io.modelcontextprotocol.spec.McpSchema.*;
+import io.modelcontextprotocol.common.McpTransportContext;
 
 @Component
 public class BookingPreparationMcpTool {
@@ -53,10 +54,6 @@ public class BookingPreparationMcpTool {
         );
 
         Map<String, Object> properties = Map.of(
-                "userId", Map.of(
-                        "type", "integer",
-                        "description", "User ID"
-                ),
                 "trainNumber", Map.of(
                         "type", "string",
                         "description", "Train number, for example 12301"
@@ -89,7 +86,6 @@ public class BookingPreparationMcpTool {
                 "object",
                 properties,
                 List.of(
-                        "userId",
                         "trainNumber",
                         "source",
                         "destination",
@@ -115,13 +111,14 @@ public class BookingPreparationMcpTool {
         return SyncToolSpecification.builder()
                 .tool(tool)
                 .callHandler((exchange, request) -> {
+                    McpTransportContext transportContext = exchange.transportContext();
+
+                    String authorizationHeader = transportContext == null
+                            ? null
+                            : (String) transportContext.get("authorizationHeader");
 
                     try {
                         Map<String, Object> arguments = request.arguments();
-
-                        Long userId = Long.valueOf(
-                                arguments.get("userId").toString()
-                        );
 
                         String trainNumber = getRequiredString(
                                 arguments, "trainNumber"
@@ -143,12 +140,6 @@ public class BookingPreparationMcpTool {
                                 arguments, "coachType"
                         );
 
-                        if (userId <= 0) {
-                            throw new IllegalArgumentException(
-                                    "User ID must be a positive number."
-                            );
-                        }
-
                         List<Map<String, Object>> passengers =
                                 readPassengers(arguments.get("passengers"));
 
@@ -159,7 +150,6 @@ public class BookingPreparationMcpTool {
                         }
 
                         Map<String, Object> backendRequest = Map.of(
-                                "userId", userId,
                                 "trainNumber", trainNumber,
                                 "source", source,
                                 "destination", destination,
@@ -169,7 +159,10 @@ public class BookingPreparationMcpTool {
                         );
 
                         Map<String, Object> response =
-                                backendClient.prepareBooking(backendRequest);
+                                backendClient.prepareBooking(
+                                        backendRequest,
+                                        authorizationHeader
+                                );
 
                         if (response.isEmpty()) {
                             throw new IllegalStateException(

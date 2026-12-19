@@ -52,8 +52,12 @@ public class RailmateBackendClient {
             String source,
             String destination,
             String journeyDate,
-            String coachType
+            String coachType,
+            String authorizationHeader
     ) {
+        if (authorizationHeader == null || authorizationHeader.isBlank()) {
+            throw new IllegalArgumentException("Missing Authorization header");
+        }
 
         List<Map<String, Object>> result = restClient.get()
                 .uri(uriBuilder -> uriBuilder
@@ -64,6 +68,7 @@ public class RailmateBackendClient {
                         .queryParam("journeyDate", journeyDate)
                         .queryParam("coachType", coachType)
                         .build())
+                .header("Authorization", authorizationHeader)
                 .retrieve()
                 .body(new ParameterizedTypeReference<List<Map<String, Object>>>() {});
 
@@ -71,10 +76,14 @@ public class RailmateBackendClient {
     }
 
 
-    public Map<String, Object> getBookingDetails(Long bookingId) {
+    public Map<String, Object> getBookingDetails(Long bookingId, String authorizationHeader) {
+        if (authorizationHeader == null || authorizationHeader.isBlank()) {
+            throw new IllegalArgumentException("Missing Authorization header");
+        }
 
         Map<String, Object> result = restClient.get()
                 .uri("/api/bookings/{id}", bookingId)
+                .header("Authorization", authorizationHeader)
                 .retrieve()
                 .body(new ParameterizedTypeReference<Map<String, Object>>() {});
 
@@ -82,20 +91,35 @@ public class RailmateBackendClient {
     }
 
 
-    public List<Map<String, Object>> getUserBookings(Long userId) {
+    public List<Map<String, Object>> getUserBookings(
+            String authorizationHeader
+    ) {
+
+        if (authorizationHeader == null || authorizationHeader.isBlank()) {
+            throw new IllegalArgumentException("Missing Authorization header");
+        }
 
         List<Map<String, Object>> result = restClient.get()
-                .uri("/api/users/{userId}/bookings", userId)
+                .uri("/api/bookings")
+                .header("Authorization", authorizationHeader)
                 .retrieve()
                 .body(new ParameterizedTypeReference<List<Map<String, Object>>>() {});
 
         return result != null ? result : List.of();
     }
 
-    public Map<String, Object> prepareBooking(Map<String, Object> request) {
+    public Map<String, Object> prepareBooking(
+            Map<String, Object> request,
+            String authorizationHeader
+    ) {
+
+        if (authorizationHeader == null || authorizationHeader.isBlank()) {
+            throw new IllegalArgumentException("Missing Authorization header");
+        }
 
         Map<String, Object> result = restClient.post()
                 .uri("/api/bookings/prepare")
+                .header("Authorization", authorizationHeader)
                 .body(request)
                 .retrieve()
                 .body(new ParameterizedTypeReference<Map<String, Object>>() {});

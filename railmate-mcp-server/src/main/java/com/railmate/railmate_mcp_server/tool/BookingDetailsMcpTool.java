@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 
 import static io.modelcontextprotocol.spec.McpSchema.*;
+import io.modelcontextprotocol.common.McpTransportContext;
 
 @Component
 public class BookingDetailsMcpTool {
@@ -63,6 +64,11 @@ public class BookingDetailsMcpTool {
         return SyncToolSpecification.builder()
                 .tool(tool)
                 .callHandler((exchange, request) -> {
+                    McpTransportContext transportContext = exchange.transportContext();
+
+                    String authorizationHeader = transportContext == null
+                            ? null
+                            : (String) transportContext.get("authorizationHeader");
 
                     Object bookingIdValue =
                             request.arguments().get("bookingId");
@@ -93,7 +99,7 @@ public class BookingDetailsMcpTool {
                         }
 
                         Map<String, Object> bookingDetails =
-                                backendClient.getBookingDetails(bookingId);
+                                backendClient.getBookingDetails(bookingId, authorizationHeader);
 
                         String json = objectMapper.writeValueAsString(
                                 bookingDetails
