@@ -19,8 +19,11 @@ public class OllamaConfig {
         return OllamaChatModel.builder()
                 .baseUrl(baseUrl)
                 .modelName(modelName)
+                .numCtx(8192)
                 .temperature(0.2)
-                .timeout(Duration.ofSeconds(90))
+                .logRequests(true)
+                .logResponses(true)
+                .timeout(Duration.ofSeconds(120))
                 .build();
     }
 

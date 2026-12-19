@@ -34,6 +34,12 @@ public class GlobalExceptionHandler {
             "A unique value already exists or a database constraint was violated.");
     }
 
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<Map<String, String>> handleIllegalArgument(IllegalArgumentException ex) {
+        return ResponseEntity.badRequest()
+                .body(Map.of("error", "BAD_REQUEST", "message", ex.getMessage()));
+    }
+
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<Map<String, Object>> badRequest(HttpMessageNotReadableException ex) {
         return response(HttpStatus.BAD_REQUEST, "Request JSON is invalid or contains an unsupported value.");
