@@ -71,6 +71,18 @@ public class AiChatService {
                     message,
                     invocationParameters
             );
+
+            // Small local models sometimes return an empty message without
+            // calling any tool. Nothing has run yet, so retrying is safe.
+            if (isEmptyReply(result)) {
+                log.warn("Empty model reply with no tool calls. Retrying once.");
+                result = railwayAssistant.chat(
+                        conversationId,
+                        message,
+                        invocationParameters
+                );
+            }
+
             log.info("========== AI CHAT DEBUG ==========");
 
             log.info("Assistant response: {}", result.content());
@@ -96,7 +108,7 @@ public class AiChatService {
             BookingPreparationResponse pendingBooking =
                     extractBookingPreparationResult(result);
 
-           // Fallback to the old context while the direct tool is still available
+            // Fallback to the old context while the direct tool is still available
             if (pendingBooking == null) {
                 pendingBooking = bookingResultContext.getResult();
             }
@@ -107,6 +119,23 @@ public class AiChatService {
 
             if (pendingCancellation == null) {
                 pendingCancellation = cancellationPreparationResultContext.getResult();
+            }
+
+            // Never send a null or blank answer to the frontend
+            if (answer == null || answer.isBlank()) {
+                log.warn(
+                        "Blank model reply after processing. Tools executed: {}",
+                        result.toolExecutions()
+                                .stream()
+                                .map(t -> t.request().name())
+                                .toList()
+                );
+                answer = buildFallbackAnswer(
+                        result,
+                        trains,
+                        pendingBooking,
+                        pendingCancellation
+                );
             }
 
             return new AssistantChatResult(
@@ -171,7 +200,8 @@ public class AiChatService {
 
                 String toolResult = toolExecution.result();
 
-                if (toolResult == null || toolResult.isBlank()) {
+                // A failed tool returns plain text, not JSON
+                if (toolResult == null || !toolResult.trim().startsWith("{")) {
                     return null;
                 }
 
@@ -206,7 +236,8 @@ public class AiChatService {
 
                 String toolResult = toolExecution.result();
 
-                if (toolResult == null || toolResult.isBlank()) {
+                // A failed tool returns plain text, not JSON
+                if (toolResult == null || !toolResult.trim().startsWith("{")) {
                     return null;
                 }
 
@@ -230,6 +261,67 @@ public class AiChatService {
         return null;
     }
 
+
+    private boolean isEmptyReply(Result<String> result) {
+        return (result.content() == null || result.content().isBlank())
+                && result.toolExecutions().isEmpty();
+    }
+
+    private String buildFallbackAnswer(
+            Result<String> result,
+            List<TrainSearchResponse> trains,
+            BookingPreparationResponse pendingBooking,
+            BookingCancellationPreparationResponse pendingCancellation
+    ) {
+        if (pendingBooking != null) {
+            return "I've prepared your booking. Please review the details "
+                    + "below and click Confirm Booking.";
+        }
+
+        if (pendingCancellation != null) {
+            return "I've prepared the cancellation. Please review the details "
+                    + "below and click Confirm Cancellation.";
+        }
+
+        if (trains != null && !trains.isEmpty()) {
+            return "I found " + trains.size() + " train(s) for that route. "
+                    + "Please see the results below.";
+        }
+
+        // A booking or cancellation tool ran but produced nothing usable
+        for (ToolExecution toolExecution : result.toolExecutions()) {
+            String tool = toolExecution.request().name();
+
+            if ("prepareBooking".equals(tool)
+                    || "requestCancellation".equals(tool)) {
+
+                String reason = extractErrorMessage(toolExecution.result());
+                String action = "prepareBooking".equals(tool)
+                        ? "prepare that booking"
+                        : "prepare that cancellation";
+
+                return reason == null
+                        ? "I couldn't " + action + ". Please check the details and try again."
+                        : "I couldn't " + action + ": " + reason;
+            }
+        }
+
+        return "I couldn't process that request. Please try again or rephrase it.";
+    }
+
+    // Pulls "message" out of a backend error body such as
+    // {"error":"BAD_REQUEST","message":"Journey date cannot be in the past."}
+    private String extractErrorMessage(String toolResult) {
+        if (toolResult == null) {
+            return null;
+        }
+
+        java.util.regex.Matcher matcher = java.util.regex.Pattern
+                .compile("\"message\"\\s*:\\s*\"([^\"]+)\"")
+                .matcher(toolResult);
+
+        return matcher.find() ? matcher.group(1) : null;
+    }
 
     public record AssistantChatResult(
             String response,
