@@ -127,19 +127,22 @@ public class RailmateBackendClient {
         return result != null ? result : Map.of();
     }
 
+
     public Map<String, Object> requestCancellation(
             Long bookingId,
-            Long userId
+            String authorizationHeader
     ) {
+        if (authorizationHeader == null || authorizationHeader.isBlank()) {
+            throw new IllegalArgumentException("Missing Authorization header");
+        }
+
         Map<String, Object> result = restClient.post()
-                .uri(
-                        "/api/bookings/{bookingId}/cancellation-request?userId={userId}",
-                        bookingId,
-                        userId
-                )
+                .uri("/api/bookings/{bookingId}/cancellation-request", bookingId)
+                .header("Authorization", authorizationHeader)
                 .retrieve()
                 .body(new ParameterizedTypeReference<Map<String, Object>>() {});
 
         return result != null ? result : Map.of();
     }
+
 }

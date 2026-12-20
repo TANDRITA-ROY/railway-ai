@@ -3,6 +3,7 @@ package com.railmate.railmate_mcp_server.tool;
 
 import com.railmate.railmate_mcp_server.client.RailmateBackendClient;
 import io.modelcontextprotocol.server.McpServerFeatures.SyncToolSpecification;
+import io.modelcontextprotocol.common.McpTransportContext;
 import io.modelcontextprotocol.spec.McpSchema.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClientException;
@@ -32,18 +33,14 @@ public class BookingCancellationMcpTool {
                 "bookingId", Map.of(
                         "type", "integer",
                         "description", "The booking ID to cancel"
-                ),
-                "userId", Map.of(
-                        "type", "integer",
-                        "description", "The user ID who owns the booking"
                 )
         );
 
         JsonSchema inputSchema = new JsonSchema(
                 "object",
                 properties,
-                List.of("bookingId", "userId"),
-                null,
+                List.of("bookingId"),
+                false,
                 null,
                 null
         );
@@ -51,7 +48,7 @@ public class BookingCancellationMcpTool {
         Tool tool = Tool.builder()
                 .name("requestCancellation")
                 .description(
-                        "Prepare cancellation of a user's railway booking. "
+                        "Prepare cancellation of the currently authenticated user's railway booking. "
                                 + "This does not cancel the booking. "
                                 + "It only generates a confirmation token "
                                 + "and returns cancellation details "
@@ -64,28 +61,40 @@ public class BookingCancellationMcpTool {
                 .tool(tool)
                 .callHandler((exchange, request) -> {
 
+                    McpTransportContext transportContext =
+                            exchange.transportContext();
+
+                    String authorizationHeader = transportContext == null
+                            ? null
+                            : (String) transportContext.get("authorizationHeader");
+
                     try {
                         Map<String, Object> arguments = request.arguments();
 
                         Long bookingId = ((Number) arguments.get("bookingId"))
                                 .longValue();
 
-                        Long userId = ((Number) arguments.get("userId"))
-                                .longValue();
-
-                        if (bookingId <= 0 || userId <= 0) {
+                        if (bookingId <= 0) {
                             throw new IllegalArgumentException(
-                                    "Booking ID and user ID must be positive numbers."
+                                    "Booking ID must be a positive number."
+                            );
+                        }
+
+                        if (authorizationHeader == null
+                                || authorizationHeader.isBlank()) {
+                            throw new IllegalStateException(
+                                    "Authentication token is missing."
                             );
                         }
 
                         Map<String, Object> response =
                                 backendClient.requestCancellation(
                                         bookingId,
-                                        userId
+                                        authorizationHeader
                                 );
 
-                        String json = objectMapper.writeValueAsString(response);
+                        String json =
+                                objectMapper.writeValueAsString(response);
 
                         return CallToolResult.builder()
                                 .content(List.of(new TextContent(json)))

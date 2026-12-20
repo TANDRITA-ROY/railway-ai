@@ -31,28 +31,6 @@ public class BookingPreparationMcpTool {
 
     public SyncToolSpecification specification() {
 
-        Map<String, Object> passengerProperties = Map.of(
-                "name", Map.of(
-                        "type", "string",
-                        "description", "Passenger full name"
-                ),
-                "age", Map.of(
-                        "type", "integer",
-                        "description", "Passenger age"
-                ),
-                "gender", Map.of(
-                        "type", "string",
-                        "description", "Passenger gender, for example MALE or FEMALE"
-                )
-        );
-
-        Map<String, Object> passengerSchema = Map.of(
-                "type", "object",
-                "properties", passengerProperties,
-                "required", List.of("name", "age", "gender"),
-                "additionalProperties", false
-        );
-
         Map<String, Object> properties = Map.of(
                 "trainNumber", Map.of(
                         "type", "string",
@@ -75,10 +53,9 @@ public class BookingPreparationMcpTool {
                         "description", "Coach class, for example 3A"
                 ),
                 "passengers", Map.of(
-                        "type", "array",
-                        "description", "List of passengers travelling",
-                        "items", passengerSchema,
-                        "minItems", 1
+                        "type", "string",
+                        "description", "Passengers as name,age,gender separated by semicolons. "
+                                + "Example: Rahul Sharma,30,MALE; Priya Sharma,27,FEMALE"
                 )
         );
 
@@ -231,68 +208,37 @@ public class BookingPreparationMcpTool {
     }
 
     private List<Map<String, Object>> readPassengers(Object value) {
-
-        if (!(value instanceof List<?> passengerList)) {
-            throw new IllegalArgumentException(
-                    "Passengers must be provided as a list."
-            );
+        if (value == null || value.toString().isBlank()) {
+            throw new IllegalArgumentException("Passengers are required.");
         }
 
         List<Map<String, Object>> passengers = new ArrayList<>();
 
-        for (Object passenger : passengerList) {
+        for (String entry : value.toString().split(";")) {
+            if (entry.isBlank()) continue;
 
-            if (!(passenger instanceof Map<?, ?> passengerMap)) {
+            String[] parts = entry.split(",");
+            if (parts.length != 3) {
                 throw new IllegalArgumentException(
-                        "Each passenger must be an object."
-                );
+                        "Each passenger must be name,age,gender. Got: " + entry.trim());
             }
 
-            Object name = passengerMap.get("name");
-            Object age = passengerMap.get("age");
-            Object gender = passengerMap.get("gender");
-
-            if (name == null || name.toString().isBlank()) {
-                throw new IllegalArgumentException(
-                        "Every passenger must have a name."
-                );
-            }
-
-            if (age == null) {
-                throw new IllegalArgumentException(
-                        "Every passenger must have an age."
-                );
-            }
-
-            if (gender == null || gender.toString().isBlank()) {
-                throw new IllegalArgumentException(
-                        "Every passenger must have a gender."
-                );
-            }
-
-            int passengerAge;
-
+            int age;
             try {
-                passengerAge = Integer.parseInt(age.toString());
-            } catch (NumberFormatException exception) {
-                throw new IllegalArgumentException(
-                        "Passenger age must be a valid integer."
-                );
+                age = Integer.parseInt(parts[1].trim());
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException("Passenger age must be a valid integer.");
             }
-
-            if (passengerAge <= 0) {
-                throw new IllegalArgumentException(
-                        "Passenger age must be positive."
-                );
+            if (age <= 0) {
+                throw new IllegalArgumentException("Passenger age must be positive.");
             }
 
             passengers.add(Map.of(
-                    "name", name.toString().trim(),
-                    "age", passengerAge,
-                    "gender", gender.toString().trim()
+                    "name", parts[0].trim(),
+                    "age", age,
+                    "gender", parts[2].trim().toUpperCase()
             ));
         }
-
         return passengers;
     }
 }
