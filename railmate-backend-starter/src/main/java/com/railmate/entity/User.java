@@ -26,6 +26,10 @@ public class User {
     @Column(nullable = true)
     private String password;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Role role = Role.USER;
+
     @Pattern(regexp = "^[0-9]{10}$", message = "Phone must contain exactly 10 digits")
     private String phone;
 
@@ -50,5 +54,13 @@ public class User {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public Role getRole() {
+        return role;
+    }
+
+    public void setRole(Role role) {
+        this.role = role;
     }
 }
