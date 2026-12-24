@@ -11,7 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-
+import org.springframework.security.access.prepost.PreAuthorize;
 import java.util.List;
 
 @RestController
@@ -30,6 +30,7 @@ public class BookingController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Booking> create(
             @Valid @RequestBody Booking value,
             @AuthenticationPrincipal User user
@@ -44,7 +45,7 @@ public class BookingController {
             @AuthenticationPrincipal User user
     ) {
         return ResponseEntity.ok(
-                bookingDetailsService.getAllBookingDetails(user.getId())
+                bookingDetailsService.getAllBookingDetails(user)
         );
     }
 
@@ -54,28 +55,9 @@ public class BookingController {
             @AuthenticationPrincipal User user
     ) {
         BookingDetailsResponse response =
-                bookingDetailsService.getBookingDetails(id, user.getId());
+                bookingDetailsService.getBookingDetails(id, user);
 
         return ResponseEntity.ok(response);
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<Booking> update(
-            @PathVariable Long id,
-            @Valid @RequestBody Booking value,
-            @AuthenticationPrincipal User user
-    ) {
-        return ResponseEntity.ok(
-                service.update(id, value, user.getId())
-        );
-    }
-
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(
-            @PathVariable Long id,
-            @AuthenticationPrincipal User user
-    ) {
-        service.delete(id, user.getId());
-        return ResponseEntity.noContent().build();
-    }
 }

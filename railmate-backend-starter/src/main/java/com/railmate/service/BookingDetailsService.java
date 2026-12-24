@@ -9,6 +9,8 @@ import com.railmate.repository.BookingRepository;
 import com.railmate.repository.PassengerRepository;
 import com.railmate.repository.TicketRepository;
 import org.springframework.stereotype.Service;
+import com.railmate.entity.User;
+import com.railmate.entity.Role;
 
 import java.util.List;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,20 +35,69 @@ public class BookingDetailsService {
     @Transactional(readOnly = true)
     public BookingDetailsResponse getBookingDetails(Long bookingId, Long userId) {
 
-        // 1. Find the booking
         Booking booking = bookingRepository
                 .findByIdAndUser_Id(bookingId, userId)
                 .orElseThrow(() ->
                         new RuntimeException("Booking not found")
                 );
 
-        // 2. Find the ticket associated with this booking
+        return buildBookingDetailsResponse(booking);
+    }
+
+    @Transactional(readOnly = true)
+    public List<BookingDetailsResponse> getAllBookingDetails(Long userId) {
+        return bookingRepository.findByUser_Id(userId)
+                .stream()
+                .map(booking -> getBookingDetails(booking.getId(), userId))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public BookingDetailsResponse getBookingDetails(Long bookingId, User user) {
+
+        Booking booking;
+
+        if (user.getRole() == Role.ADMIN || user.getRole() == Role.SUPPORT) {
+            booking = bookingRepository.findById(bookingId)
+                    .orElseThrow(() ->
+                            new RuntimeException("Booking not found")
+                    );
+        } else {
+            booking = bookingRepository
+                    .findByIdAndUser_Id(bookingId, user.getId())
+                    .orElseThrow(() ->
+                            new RuntimeException("Booking not found")
+                    );
+        }
+
+        return buildBookingDetailsResponse(booking);
+    }
+
+    @Transactional(readOnly = true)
+    public List<BookingDetailsResponse> getAllBookingDetails(User user) {
+
+        List<Booking> bookings;
+
+        if (user.getRole() == Role.ADMIN || user.getRole() == Role.SUPPORT) {
+            bookings = bookingRepository.findAll();
+        } else {
+            bookings = bookingRepository.findByUser_Id(user.getId());
+        }
+
+        return bookings.stream()
+                .map(this::buildBookingDetailsResponse)
+                .toList();
+    }
+
+    private BookingDetailsResponse buildBookingDetailsResponse(Booking booking) {
+
+        Long bookingId = booking.getId();
+
         Ticket ticket = ticketRepository.findByBooking_Id(bookingId)
                 .orElseThrow(() ->
                         new RuntimeException("Ticket not found for booking ID: " + bookingId)
                 );
 
-        // 3. Find all passengers associated with this booking
         List<PassengerDetailsResponse> passengers =
                 passengerRepository.findByBooking_Id(bookingId)
                         .stream()
@@ -58,36 +109,22 @@ public class BookingDetailsService {
                         ))
                         .toList();
 
-        // 4. Combine everything into one response DTO
         return new BookingDetailsResponse(
                 booking.getId(),
                 ticket.getPnr(),
                 ticket.getStatus(),
                 ticket.getIssuedAt(),
-
                 booking.getTrain().getTrainNumber(),
                 booking.getTrain().getName(),
-
                 booking.getFromStation().getCode(),
                 booking.getFromStation().getName(),
-
                 booking.getToStation().getCode(),
                 booking.getToStation().getName(),
-
                 booking.getJourneyDate(),
                 booking.getStatus(),
                 booking.getTotalFare(),
-
                 passengers
         );
-    }
-
-    @Transactional(readOnly = true)
-    public List<BookingDetailsResponse> getAllBookingDetails(Long userId) {
-        return bookingRepository.findByUser_Id(userId)
-                .stream()
-                .map(booking -> getBookingDetails(booking.getId(), userId))
-                .toList();
     }
 
 }

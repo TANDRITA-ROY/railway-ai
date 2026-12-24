@@ -5,6 +5,7 @@ import com.railmate.dto.BookingCreationResponse;
 import com.railmate.entity.User;
 import com.railmate.service.BookingConfirmationService;
 import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,6 +21,7 @@ public class BookingConfirmationController {
         this.confirmationService = confirmationService;
     }
 
+    @PreAuthorize("hasRole('USER')")
     @PostMapping("/confirm")
     public BookingCreationResponse confirmBooking(
             @Valid @RequestBody BookingConfirmationRequest request,
