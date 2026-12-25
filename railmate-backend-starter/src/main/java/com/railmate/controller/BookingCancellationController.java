@@ -7,6 +7,7 @@ import com.railmate.entity.User;
 import com.railmate.service.BookingCancellationConfirmationService;
 import com.railmate.service.BookingCancellationService;
 import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,7 +24,7 @@ public class BookingCancellationController {
         this.cancellationService = cancellationService;
         this.confirmationService = confirmationService;
     }
-
+    @PreAuthorize("hasRole('USER')")
     @PostMapping("/{bookingId}/cancellation-request")
     public BookingCancellationPreparationResponse requestCancellation(
             @PathVariable Long bookingId,
@@ -35,6 +36,7 @@ public class BookingCancellationController {
         );
     }
 
+    @PreAuthorize("hasRole('USER')")
     @PostMapping("/cancel")
     public BookingCancellationResponse confirmCancellation(
             @Valid @RequestBody BookingCancellationConfirmationRequest request,
