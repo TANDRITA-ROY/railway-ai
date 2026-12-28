@@ -78,7 +78,8 @@
                     user.getName(),
                     user.getEmail(),
                     "Login successful",
-                    token
+                    token,
+                    user.getRole().name()
             );
         }
 

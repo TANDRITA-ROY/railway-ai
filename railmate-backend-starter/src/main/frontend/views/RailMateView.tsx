@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import "./RailMateView.css";
 import "./booking-features.css";
@@ -7,13 +6,14 @@ import RailwayDataPanel from "../components/RailwayDataPanel";
 import ChatPanel from "../components/ChatPanel";
 import BookNow from "../components/BookNow";
 import MyBookings from "../components/MyBookings";
+import AdminPanel from "../components/admin/AdminPanel";
 
 import LoginView from "../components/auth/LoginView";
 import RegisterView from "../components/auth/RegisterView";
 
-import { getToken, logout } from "../services/authService";
+import { getToken, getRole, logout } from "../services/authService";
 
-type Page = "dashboard" | "book" | "bookings";
+type Page = "dashboard" | "book" | "bookings" | "admin";
 type AuthPage = "login" | "register";
 
 export default function RailMateView() {
@@ -24,6 +24,9 @@ export default function RailMateView() {
     );
 
     const [authPage, setAuthPage] = useState<AuthPage>("login");
+
+    // Read on every render. The role is saved before onLoginSuccess runs.
+    const isAdmin = getRole() === "ADMIN";
 
     const handleLoginSuccess = () => {
         setIsAuthenticated(true);
@@ -37,7 +40,6 @@ export default function RailMateView() {
         setPage("dashboard");
     };
 
-    // Show authentication screens if the user is not logged in.
     if (!isAuthenticated) {
         if (authPage === "register") {
             return (
@@ -56,7 +58,6 @@ export default function RailMateView() {
         );
     }
 
-    // Show the existing RailMate dashboard after login.
     return (
         <div className="railmate-dashboard">
             <header className="railmate-header feature-header">
@@ -89,9 +90,16 @@ export default function RailMateView() {
                         My Bookings
                     </button>
 
-                    <button onClick={handleLogout}>
-                        Logout
-                    </button>
+                    {isAdmin && (
+                        <button
+                            className={page === "admin" ? "active" : ""}
+                            onClick={() => setPage("admin")}
+                        >
+                            Admin
+                        </button>
+                    )}
+
+                    <button onClick={handleLogout}>Logout</button>
                 </nav>
             </header>
 
@@ -116,6 +124,12 @@ export default function RailMateView() {
             {page === "bookings" && (
                 <main className="feature-main">
                     <MyBookings />
+                </main>
+            )}
+
+            {page === "admin" && isAdmin && (
+                <main className="feature-main">
+                    <AdminPanel />
                 </main>
             )}
         </div>
