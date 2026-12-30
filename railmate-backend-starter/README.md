@@ -206,7 +206,5 @@ Create a train:
 ---
 
 ## Author
-[Your name] · [GitHub profile]
+[Tandrita Roy] · https://github.com/TANDRITA-ROY
 
-## License
-[Choose a license, for example MIT]
