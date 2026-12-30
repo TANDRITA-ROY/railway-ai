@@ -88,7 +88,5 @@ The server starts at `http://localhost:8081`.
 ---
 
 ## Author
-[Your name] · [GitHub profile]
+[Tandrita Roy] · https://github.com/TANDRITA-ROY
 
-## License
-[Choose a license, for example MIT]
