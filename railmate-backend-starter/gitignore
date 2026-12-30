@@ -1,0 +1,34 @@
+# Maven
+target/
+.mvn/wrapper/maven-wrapper.jar
+
+# Node / frontend
+node_modules/
+npm-debug.log*
+dist/
+src/main/frontend/generated/
+
+# IntelliJ
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# VS Code
+.vscode/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Local database / vector-store data
+postgres-data/
+chroma-data/
+
+# OS files
+.DS_Store
+Thumbs.db
